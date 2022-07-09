@@ -1,0 +1,20 @@
+{
+  "name": "midifly-parse",
+  "version": "0.1.0",
+  "description": "Parse various file formats",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "test": "node test/runtests.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/midifly/midifly-parse.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/midifly/midifly-parse/issues"
+  },
+  "homepage": "https://github.com/midifly/midifly-parse#readme"
+}
