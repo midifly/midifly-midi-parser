@@ -1,0 +1,56 @@
+html,
+body {
+  margin: 0;
+  font: 10pt sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+#midi {
+  height: 99vh;
+  width: 99vw;
+  margin: 0.5vh auto;
+  overflow: scroll;
+}
+
+.keyboard {
+  border: 1px solid #888;
+  border-collapse: collapse;
+}
+.keyboard th,
+.keyboard td {
+  border: 1px solid #888;
+  font-weight: normal;
+  text-align: left;
+}
+
+.keyboard tbody {
+  font-size: 12px;
+}
+.keyboard tbody tr {
+  height: 1em;
+}
+.keyboard tbody th,
+.keyboard tbody td {
+  padding: 0;
+  line-height: 0;
+}
+.keyboard tbody td {
+  width: 8px;
+}
+
+.keyboard tr.white th {
+  background-color: #fff;
+}
+.keyboard tr.black th {
+  background-color: #000;
+  color: #fff;
+}
+.keyboard tr.white td {
+  background-color: #eee;
+}
+.keyboard tr.black td {
+  background-color: #bbb;
+}

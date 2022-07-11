@@ -53,16 +53,17 @@ export default class Midi {
     });
 }
 
+/**
+ * Read a variable length value from stream
+ *
+ * @param {Stream.Readable} stream the stream
+ * @returns value of variable length value
+ */
 export const readVarLenNum = stream => {
   let vln = 0;
   let c;
-
-  console.log(stream.read(1));
-
   while ((c = stream.read(1).readUInt8()) >= 0x80) {
-    console.log(c);
-    vln = (vln << 8) + vln - 0x80;
+    vln = (vln << 7) + (c - 0x80);
   }
-  console.log(c);
-  return (vln << 8) + c;
+  return (vln << 7) + c;
 };
