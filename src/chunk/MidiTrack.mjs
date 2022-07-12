@@ -28,7 +28,7 @@ class MidiTrack {
           let firstByte = stream.read(1).readUInt8();
 
           // If the left-most bit is set, it's a new type. If not, runningStatus will be used
-          if (firstByte > 0x80) {
+          if (firstByte >= 0x80) {
             eventType = firstByte;
 
             // Set running status if it's a MIDI event
@@ -62,7 +62,8 @@ class MidiTrack {
                 new EscapeEvent(deltaTime, stream.read(readVarLenNum(stream)))
               );
             } else {
-              console.log(`Something else ${eventType.toString(16)}`);
+              console.warn(`Unknown meta event ${eventType.toString(16)}`);
+              stream.read(readVarLenNum(stream));
               break;
             }
           }

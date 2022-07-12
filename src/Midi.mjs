@@ -5,20 +5,21 @@ export default class Midi {
   header;
   tracks = [];
 
-  static parse = stream =>
+  static parse = readStream =>
     new Promise(resolve => {
       const midi = new Midi();
 
+      const stream = readStream;
       stream.on('readable', async () => {
         let type;
-
-        // Loop through chunks in strea
+        // Loop through chunks in stream
         while ((type = stream.read(4))) {
+          type = type.toString();
           const size = stream.read(4).readUInt32BE();
           const buf = stream.read(size);
 
           // Header chunk
-          if (type.toString() === MidiHeader.type) {
+          if (type === MidiHeader.type) {
             // Only one header chunk
             if (midi.header) {
               throw 'Could not parse header chunk, header already exists';
@@ -28,11 +29,11 @@ export default class Midi {
           }
 
           // Track chunk
-          else if (type.toString() === MidiTrack.type) {
+          else if (type === MidiTrack.type) {
             if (midi.tracks.length >= midi.header.numTracks) {
               console.warn(`Track length exceeds tracks defined in header`);
             }
-            if (midi.tracks.length >= 1 && midi.header.format === '0') {
+            if (midi.tracks.length === 2 && midi.header.format === '0') {
               console.warn(`More than 1 track found for format 0 MIDI`);
             }
             midi.tracks.push(await MidiTrack.parse(buf));
