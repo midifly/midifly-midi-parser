@@ -1,4 +1,4 @@
-import Midi from '../src/Midi.mjs';
+import Midi from '../src/midi/Midi.mjs';
 import { createReadStream } from 'fs';
 
 test('parse wouldntitbenice', async () => {
