@@ -21,14 +21,6 @@ export function createMidiEvent(deltaTime, eventType, data, stream) {
   // Right 4 bits are the channel
   const channel = eventType & 0x0f;
   const evt = midiEventMap[type];
-  // console.log({
-  //   deltaTime,
-  //   eventType,
-  //   data,
-  //   type,
-  //   channel,
-  //   evt
-  // });
 
   return new evt(deltaTime, channel, data, stream);
 }

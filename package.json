@@ -1,26 +1,19 @@
 {
   "name": "@midifly/midifly-parse",
   "version": "0.1.0",
-  "description": "Parse various file formats",
+  "description": "A dependency-free Standard MIDI File parser for Node.js and browsers",
   "type": "module",
   "main": "index.mjs",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
   "scripts": {
-    "test": "jest"
+    "test": "node --test"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/midifly/midifly-parse.git"
-  },
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/midifly/midifly-parse/issues"
-  },
-  "homepage": "https://github.com/midifly/midifly-parse#readme",
-  "devDependencies": {
-    "@babel/core": "^7.18.6",
-    "@babel/preset-env": "^7.18.6",
-    "babel-jest": "^28.1.2",
-    "jest": "^28.1.2"
-  }
+  "author": "midifly",
+  "license": "ISC"
 }
