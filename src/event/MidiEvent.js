@@ -1,4 +1,4 @@
-import TrackEvent from './TrackEvent.mjs';
+import TrackEvent from './TrackEvent.js';
 
 export default class MidiEvent extends TrackEvent {
   channel;

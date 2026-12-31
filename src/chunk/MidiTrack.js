@@ -1,10 +1,8 @@
 import { Readable } from 'stream';
-import { createMetaEvent, createMidiEvent } from '../event/EventFactory.mjs';
-import MetaEvent, { EndOfTrackEvent } from '../event/MetaEvent.mjs';
-import SystemExclusiveEvent, {
-  EscapeEvent
-} from '../event/SystemExclusiveEvent.mjs';
-import { readVarLenNum } from '../Midi.mjs';
+import { createMetaEvent, createMidiEvent } from '../event/EventFactory.js';
+import MetaEvent, { EndOfTrackEvent } from '../event/MetaEvent.js';
+import SystemExclusiveEvent, { EscapeEvent } from '../event/SystemExclusiveEvent.js';
+import { readVarLenNum } from '../index.js';
 
 class MidiTrack {
   events = [];
@@ -51,16 +49,9 @@ class MidiTrack {
                 break;
               }
             } else if (eventType === SystemExclusiveEvent.type) {
-              track.events.push(
-                new SystemExclusiveEvent(
-                  deltaTime,
-                  stream.read(readVarLenNum(stream))
-                )
-              );
+              track.events.push(new SystemExclusiveEvent(deltaTime, stream.read(readVarLenNum(stream))));
             } else if (eventType === EscapeEvent.type) {
-              track.events.push(
-                new EscapeEvent(deltaTime, stream.read(readVarLenNum(stream)))
-              );
+              track.events.push(new EscapeEvent(deltaTime, stream.read(readVarLenNum(stream))));
             } else {
               console.warn(`Unknown meta event ${eventType.toString(16)}`);
               stream.read(readVarLenNum(stream));
@@ -69,9 +60,7 @@ class MidiTrack {
           }
           // If less than 0xf0, it's a MIDI event
           else {
-            track.events.push(
-              createMidiEvent(deltaTime, eventType, firstByte, stream)
-            );
+            track.events.push(createMidiEvent(deltaTime, eventType, firstByte, stream));
           }
         }
         stream.destroy();

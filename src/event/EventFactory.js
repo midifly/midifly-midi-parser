@@ -1,6 +1,6 @@
-import { readVarLenNum } from '../Midi.mjs';
-import { eventMap as metaEventMap } from './MetaEvent.mjs';
-import { eventMap as midiEventMap } from './MidiEvent.mjs';
+import { readVarLenNum } from '../index.js';
+import { eventMap as metaEventMap } from './MetaEvent.js';
+import { eventMap as midiEventMap } from './MidiEvent.js';
 
 export function createMetaEvent(deltaTime, stream) {
   const type = stream.read(1).readUInt8();

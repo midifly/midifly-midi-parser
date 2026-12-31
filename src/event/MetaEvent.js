@@ -1,5 +1,5 @@
-import { readVarLenNum } from '../Midi.mjs';
-import TrackEvent from './TrackEvent.mjs';
+import { readVarLenNum } from '../index.js';
+import TrackEvent from './TrackEvent.js';
 
 export default class MetaEvent extends TrackEvent {
   constructor(deltaTime) {

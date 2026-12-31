@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "description": "A dependency-free Standard MIDI File parser for Node.js and browsers",
   "type": "module",
-  "main": "index.mjs",
+  "main": "./src/index.js",
+  "imports": {
+    "#/*": "./src/*"
+  },
   "exports": {
     ".": "./src/index.js"
   },

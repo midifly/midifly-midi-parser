@@ -1,5 +1,5 @@
-import MidiHeader from './chunk/MidiHeader.mjs';
-import MidiTrack from './chunk/MidiTrack.mjs';
+import MidiHeader from './chunk/MidiHeader.js';
+import MidiTrack from './chunk/MidiTrack.js';
 
 export default class Midi {
   header;
