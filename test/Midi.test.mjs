@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createReadStream } from 'node:fs';
 import { test } from 'node:test';
-import Midi from '#/index.js';
+import Midi from '../src/index.js';
 
 test('parses all 17 tracks declared in wouldntitbenice.mid', async () => {
   const file = new URL('./wouldntitbenice.mid', import.meta.url);

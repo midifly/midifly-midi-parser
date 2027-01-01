@@ -4,9 +4,6 @@
   "description": "A dependency-free Standard MIDI File parser for Node.js and browsers",
   "type": "module",
   "main": "./src/index.js",
-  "imports": {
-    "#/*": "./src/*"
-  },
   "exports": {
     ".": "./src/index.js"
   },

@@ -14,7 +14,27 @@
  * reader.eof;          // true
  */
 export default class ByteReader extends DataView {
+  static #textDecoder = new TextDecoder('utf-8');
   #position = 0;
+
+  /**
+   * Creates a ByteReader over an existing buffer or buffer view without
+   * copying the underlying bytes. The cursor starts at position zero.
+   * @param {ArrayBuffer|ArrayBufferView} source The binary data to read.
+   * @returns {ByteReader} A reader bounded to the supplied byte range.
+   * @throws {TypeError} If the source is not a supported binary type.
+   */
+  static from(source) {
+    if (ArrayBuffer.isView(source)) {
+      return new ByteReader(source.buffer, source.byteOffset, source.byteLength);
+    }
+
+    if (source instanceof ArrayBuffer) {
+      return new ByteReader(source);
+    }
+
+    throw new TypeError('Expected an ArrayBuffer or ArrayBufferView');
+  }
 
   /** @returns {number} Offset of the next byte relative to the start of this view. */
   get position() {
@@ -32,15 +52,16 @@ export default class ByteReader extends DataView {
   }
 
   /**
-   * Reads an unsigned integer and advances the cursor by its byte length.
+   * Reads an integer and advances the cursor by its byte length.
    *
    * @param {1|2|3|4} byteLength Number of bytes to read.
    * @param {boolean} [littleEndian=false] Whether to use little-endian byte order.
-   * @returns {number} The unsigned integer.
+   * @param {boolean} [signed=false] Whether to use a signed integer.
+   * @returns {number} The decoded integer.
    * @throws {RangeError} If insufficient bytes remain.
    */
-  #readUintN(byteLength, littleEndian = false) {
-    const value = this[`getUint${byteLength * 8}`](this.#position, littleEndian);
+  #readInteger(byteLength, littleEndian = false, signed = false) {
+    const value = this[`get${signed ? 'Int' : 'Uint'}${byteLength * 8}`](this.#position, littleEndian);
     this.#position += byteLength;
     return value;
   }
@@ -51,7 +72,7 @@ export default class ByteReader extends DataView {
    * @throws {RangeError} If no bytes remain.
    */
   readUint8() {
-    return this.#readUintN(1);
+    return this.#readInteger(1);
   }
 
   /**
@@ -61,7 +82,7 @@ export default class ByteReader extends DataView {
    * @throws {RangeError} If fewer than two bytes remain.
    */
   readUint16(littleEndian = false) {
-    return this.#readUintN(2, littleEndian);
+    return this.#readInteger(2, littleEndian);
   }
 
   /**
@@ -71,7 +92,7 @@ export default class ByteReader extends DataView {
    * @throws {RangeError} If fewer than three bytes remain.
    */
   readUint24(littleEndian = false) {
-    return this.#readUintN(3, littleEndian);
+    return this.#readInteger(3, littleEndian);
   }
 
   /**
@@ -81,22 +102,110 @@ export default class ByteReader extends DataView {
    * @throws {RangeError} If fewer than four bytes remain.
    */
   readUint32(littleEndian = false) {
-    return this.#readUintN(4, littleEndian);
+    return this.#readInteger(4, littleEndian);
   }
 
   /**
-   * Gets the Uint16 value at the specified byte offset from the start of the view. There is
-   * no alignment constraint; multi-byte values may be fetched from any offset.
-   * @param byteOffset The place in the buffer at which the value should be retrieved.
-   * @param littleEndian If false or undefined, a big-endian value should be read.
+   * Reads a signed integer and advances the cursor by one byte.
+   * @returns {number} A signed 8-bit integer.
+   * @throws {RangeError} If no bytes remain.
+   */
+  readInt8() {
+    return this.#readInteger(1, false, true);
+  }
+
+  /**
+   * Reads a signed integer and advances the cursor by two bytes.
+   * @param {boolean} [littleEndian=false] Use little-endian byte order. Defaults to big-endian.
+   * @returns {number} A signed 16-bit integer.
+   * @throws {RangeError} If fewer than two bytes remain.
+   */
+  readInt16(littleEndian = false) {
+    return this.#readInteger(2, littleEndian, true);
+  }
+
+  /**
+   * Reads a signed integer and advances the cursor by three bytes.
+   * @param {boolean} [littleEndian=false] Use little-endian byte order. Defaults to big-endian.
+   * @returns {number} A signed 24-bit integer.
+   * @throws {RangeError} If fewer than three bytes remain.
+   */
+  readInt24(littleEndian = false) {
+    return this.#readInteger(3, littleEndian, true);
+  }
+
+  /**
+   * Reads a signed integer and advances the cursor by four bytes.
+   * @param {boolean} [littleEndian=false] Use little-endian byte order. Defaults to big-endian.
+   * @returns {number} A signed 32-bit integer.
+   * @throws {RangeError} If fewer than four bytes remain.
+   */
+  readInt32(littleEndian = false) {
+    return this.#readInteger(4, littleEndian, true);
+  }
+
+  /**
+   * Gets an unsigned 24-bit integer without moving the cursor.
+   * @param {number} byteOffset Offset from the start of the view.
+   * @param {boolean} [littleEndian=false] Use little-endian byte order. Defaults to big-endian.
    * @returns {number} An unsigned 24-bit integer between 0 and 16777215.
    * @throws {RangeError} If the read exceeds the bounds of the view.
    */
   getUint24(byteOffset, littleEndian = false) {
-    if (littleEndian) {
-      return this.getUint16(byteOffset, true) | (this.getUint8(byteOffset + 2) << 16);
+    return littleEndian
+      ? this.getUint16(byteOffset, true) | (this.getUint8(byteOffset + 2) << 16)
+      : (this.getUint16(byteOffset) << 8) | this.getUint8(byteOffset + 2);
+  }
+
+  /**
+   * Gets a signed 24-bit integer without moving the cursor.
+   * @param {number} byteOffset Offset from the start of the view.
+   * @param {boolean} [littleEndian=false] Use little-endian byte order. Defaults to big-endian.
+   * @returns {number} A signed 24-bit integer between -8388608 and 8388607.
+   * @throws {RangeError} If the read exceeds the bounds of the view.
+   */
+  getInt24(byteOffset, littleEndian = false) {
+    const value = this.getUint24(byteOffset, littleEndian);
+    // Sign-extend bit 23 to the full 32-bit integer.
+    return (value << 8) >> 8;
+  }
+
+  /**
+   * Reads a sequence of bytes and advances the cursor without copying
+   * the underlying data.
+   *
+   * @param {number} byteLength Number of bytes to read.
+   * @returns {Uint8Array} A view over the requested bytes.
+   * @throws {RangeError} If the length is invalid or insufficient bytes remain.
+   */
+  readBytes(byteLength) {
+    if (!Number.isInteger(byteLength) || byteLength < 0) {
+      throw new RangeError('Byte length must be a non-negative integer');
     }
 
-    return (this.getUint16(byteOffset) << 8) | this.getUint8(byteOffset + 2);
+    if (byteLength > this.remaining) {
+      throw new RangeError(`Cannot read ${byteLength} bytes, only ${this.remaining} remain`);
+    }
+
+    const bytes = new Uint8Array(
+      this.buffer,
+      this.byteOffset + this.#position,
+      byteLength
+    );
+
+    this.#position += byteLength;
+
+    return bytes;
+  }
+
+  /**
+   * Reads and decodes a UTF-8 string, advancing the cursor by the
+   * specified number of bytes.
+   * @param {number} byteLength Number of bytes to read.
+   * @returns {string} The decoded string.
+   * @throws {RangeError} If the length is invalid or insufficient bytes remain.
+   */
+  readString(byteLength) {
+    return ByteReader.#textDecoder.decode(this.readBytes(byteLength));
   }
 }

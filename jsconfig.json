@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "noEmit": true,
+    "checkJs": true,
+    "noImplicitAny": false
+  },
+  "include": ["src", "test"]
+}
